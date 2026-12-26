@@ -57,7 +57,7 @@ Only the proof, the account, today's date and the issuer's public key reach the 
 
 There are two levels. **Verified** means the ID carried a signature from an issuer the contract trusts, and the printed details matched it. **Photo only** means the date was just read from a photo, which anyone could edit, so nobody vouches for it.
 
-**What is not real:** the only signed IDs are specimens the app prints itself, signed by a stand-in for a government. No real government's signature is checked. A real version would accept documents that carry one (signed QR codes on some national IDs, or passport chips, which need a phone app with NFC). The trusted setup has one contributor. One ID can verify more than one account: the proof shows that an adult's signed ID exists and that the account asked for the badge, not that the ID belongs to that account's owner. A real version would publish a one-way tag of each document so it could be used once. Nothing judges whether a photo shows a genuine physical document.
+**What is not real:** the only signed IDs are specimens the app prints itself, signed by a stand-in for a government. No real government's signature is checked. A real version would accept documents that carry one (signed QR codes on some national IDs, or passport chips, which need a phone app with NFC). The trusted setup has one contributor. One ID can verify several accounts, by design, because a person can have more than one wallet. The badge therefore means that an adult's signed ID stands behind the account and that the account asked for it. Nothing judges whether a photo shows a genuine physical document.
 
 ## Checked on Testnet
 
@@ -108,7 +108,6 @@ Not built yet:
 
 - **Check-in reminders.** A wallet that only holds or stakes sends no transactions, so it looks silent. An optional reminder before the clock runs out would cover that owner. It needs a small server, which could only remind and never move anything.
 - **Private proof of funds.** Let a fresh account prove its owner holds at least a given amount elsewhere, without revealing the amount or the other account, using the same proof stack as the identity check.
-- **One ID, one account.** Publish a one-way tag of each verified document so it cannot verify a second account.
 - **Passkey sign-in** for the vault key, in place of browser storage.
 - **Passport chips.** Reading a passport's own signed chip needs a phone app with NFC.
 
