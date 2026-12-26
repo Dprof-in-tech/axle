@@ -177,6 +177,8 @@ export function planStatus(owner: string, account: AccountState): PlanStatus | n
     plan,
     valid:
       inRange &&
+      // A second signer or raised thresholds would make Stellar reject the handover.
+      unsupportedReason(owner, account) === null &&
       !!signature &&
       Keypair.fromPublicKey(owner).verify(buildHandover(owner, plan).hash(), fromBase64(signature)),
     lastActive: account.lastActive,
@@ -223,8 +225,8 @@ export async function savePlan(
   const unsupported = unsupportedReason(wallet.address, account);
   if (unsupported) throw new Error(unsupported);
 
-  const previous = planStatus(wallet.address, account)?.plan;
   const current = BigInt((await server.getAccount(wallet.address)).sequenceNumber());
+  const previous = retirable(planStatus(wallet.address, account)?.plan, current);
   // The handover stays invalid until the storing transaction has landed. That
   // matters because an account with no recorded activity counts as inactive
   // forever: without this lower bound the next of kin could get in at once.
@@ -275,6 +277,15 @@ export async function savePlan(
   ]);
 }
 
+/**
+ * The stored plan, if its sequence number is one this app could have written.
+ * Retiring a plan means bumping the account to that number, and an account
+ * bumped to a huge number from a corrupt entry could never transact again.
+ */
+function retirable(plan: Plan | undefined, current: bigint): Plan | undefined {
+  return plan && plan.sequence > current && plan.sequence - current <= 2n * SEQUENCE_ROOM ? plan : undefined;
+}
+
 /** Other keys that can currently sign for the account. */
 export const otherSigners = (owner: string, account: AccountState) =>
   account.signers.filter((s) => s.key !== owner && s.weight > 0).map((s) => s.key);
@@ -303,8 +314,9 @@ export async function cancelPlan(wallet: Wallet): Promise<Outcome> {
   const account = await readAccount(wallet.address);
   const status = account && planStatus(wallet.address, account);
   if (!account || !status) throw new Error('There is no plan to cancel');
+  const retire = retirable(status.plan, account.sequence);
   return ownerTransaction(wallet, [
-    Operation.bumpSequence({ bumpTo: status.plan.sequence.toString() }),
+    ...(retire ? [Operation.bumpSequence({ bumpTo: retire.sequence.toString() })] : []),
     Operation.manageData({ name: PLAN_KEY, value: null }),
     ...[SIGNATURE_KEY, EMERGENCY_KEY, EMERGENCY_SIGNATURE_KEY]
       .filter((name) => account.data[name])
@@ -325,6 +337,10 @@ export async function takeOver(owner: string): Promise<Outcome> {
   tx.addSignature(owner, account.data[SIGNATURE_KEY]);
   return submit(tx);
 }
+
+/** The other key that has taken full control of the account, if a handover has happened. */
+export const controller = (owner: string, account: AccountState) =>
+  account.signers.find((s) => s.key !== owner && s.weight === 255)?.key;
 
 export const isSigner = (account: AccountState, address: string) =>
   account.signers.some((s) => s.key === address && s.weight > 0);

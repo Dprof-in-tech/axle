@@ -53,7 +53,7 @@ Everything in the demo is live on Testnet, and the app prints a receipt link for
 
 - Emergency handover accepted with 30 days still on the clock: https://stellar.expert/explorer/testnet/tx/d6057d3b4b78a21c2f69be3637c38eb0993ae5ba903bc61e54dc620dcb072c4b
 - Handover signed by a real Varial wallet, accepted after 60 seconds of silence: https://stellar.expert/explorer/testnet/tx/daac97249d365f4f2d60a790f957aee43b74566c48468213942275c9dcdb2bc9
-- Identity registry contract: CCFIK3WMPHDIUWD6KBBML4RBNV6MTRK2BTCSJJWER673F7L324W5BJT7 (proof verified: https://stellar.expert/explorer/testnet/tx/770d1b5f611f1b2216e6a8739bee211775c4a4e3f08bc5d39fcf3c4f550d1d02)
+- Identity registry contract: CCMLFZQW27XRZDWMWH5Z6VS2PGZWH7PZFXG53UG7RLHBM7XPIL7LHGK5 (proof verified: https://stellar.expert/explorer/testnet/tx/fd0d815928bfe9633613ad45dc084d744356450cf2f1f5b85ce14746d14653af)
 - Example vault contract: CD4YEKDEV7BAOCAKZES7D74CK37L2CIMLLB2WNFPDWD3APL5P6GKTGEU (post-quantum check-in: https://stellar.expert/explorer/testnet/tx/7de0f6de6fb35dd68c75d930a0ab3a0f3e9a6627b6e2f0933d84a2fa1b13a5c4)
 
 Seven test suites cover it, including the refusals: early handover, wrong code, wrong person, retired code, forged or replayed proofs, under-age IDs.

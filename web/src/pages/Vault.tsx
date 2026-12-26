@@ -212,7 +212,7 @@ export function Vault({ wallet, demoHeir }: { wallet: Wallet; demoHeir?: string 
               <button
                 className="btn cobalt block"
                 disabled={!!action.busy || !open}
-                onClick={() => act('Moving the vault to your account…', 'The vault was moved to your account.', () => vaults.claim(wallet, saved.id))}
+                onClick={() => act('Moving the vault to your account…', 'The vault was moved to your account.', () => vaults.claim(wallet, saved.id, wasm))}
               >
                 {open ? 'Move vault to your account →' : `Unlocks in ${leftText(left)}`}
               </button>

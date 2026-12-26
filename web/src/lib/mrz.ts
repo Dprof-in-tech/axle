@@ -21,7 +21,9 @@ function fullDate(yymmdd: string, now: Date): string | null {
   const [yy, mm, dd] = [yymmdd.slice(0, 2), yymmdd.slice(2, 4), yymmdd.slice(4, 6)];
   const recent = `20${yy}-${mm}-${dd}`;
   const date = Date.parse(`${recent}T00:00:00Z`) > now.getTime() ? `19${yy}-${mm}-${dd}` : recent;
-  return Number.isNaN(Date.parse(`${date}T00:00:00Z`)) ? null : date;
+  // Date.parse turns 31 February into 2 March, so check the date survives a round trip.
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date ? date : null;
 }
 
 function fields(number: string, numberCheck: string, dob: string, dobCheck: string, now: Date): MrzData | null {

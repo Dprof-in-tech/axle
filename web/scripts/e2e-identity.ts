@@ -44,23 +44,23 @@ await refused('an ID whose birth date was edited yields no proof', () =>
 const zkp = await id.prove(a.address, adult, artifacts);
 check('proof made from a signed ID', zkp.proof.a.length + zkp.proof.b.length + zkp.proof.c.length === 256, `${zkp.millis} ms`);
 
-await refused('the proof does not work for another wallet', () => id.submitProof(b, b.address, zkp));
-await refused('a tampered proof is rejected', () => id.submitProof(a, a.address, { ...zkp, proof: { ...zkp.proof, c: zkp.proof.a } }));
-await refused('a changed date is rejected', () => id.submitProof(a, a.address, { ...zkp, today: zkp.today - 1 }));
-await refused('a stale date is rejected', () => id.submitProof(a, a.address, { ...zkp, today: zkp.today - 30 }));
+await refused('the proof does not work for another wallet', () => id.submitProof(b, zkp));
+await refused('a tampered proof is rejected', () => id.submitProof(a, { ...zkp, proof: { ...zkp.proof, c: zkp.proof.a } }));
+await refused('a changed date is rejected', () => id.submitProof(a, { ...zkp, today: zkp.today - 1 }));
+await refused('a stale date is rejected', () => id.submitProof(a, { ...zkp, today: zkp.today - 30 }));
 await refused('claiming another issuer signed it is rejected', () =>
-  id.submitProof(a, a.address, { ...zkp, issuer: id.ISSUERS.read.publicKey }),
+  id.submitProof(a, { ...zkp, issuer: id.ISSUERS.read.publicKey }),
 );
 
 // A perfectly valid proof, but from an issuer the registry has never heard of.
 const selfMade = id.issueWith(new Signer('someone printing their own IDs'), yearsAgo(50), 'FAKE1');
 check('a home-made ID has no trusted issuer', id.levelOf(selfMade) === null);
 const selfProof = await id.prove(a.address, selfMade, artifacts);
-await refused('a proof from a home-made ID is rejected on chain', () => id.submitProof(a, a.address, selfProof));
+await refused('a proof from a home-made ID is rejected on chain', () => id.submitProof(a, selfProof));
 
-const saved = await id.submitProof(a, a.address, zkp);
+const saved = await id.submitProof(a, zkp);
 check('Stellar verified the real proof', saved.ok, saved.hash);
-const read = await id.submitProof(b, b.address, await id.prove(b.address, id.issue('read', yearsAgo(25), 'P7'), artifacts));
+const read = await id.submitProof(b, await id.prove(b.address, id.issue('read', yearsAgo(25), 'P7'), artifacts));
 check('a birth date only read from a photo also verifies', read.ok, read.hash);
 await settle();
 const badgeA = await id.badge(a.address);

@@ -50,14 +50,14 @@ A separate contract account for long-term savings, in [`contract/`](contract/src
 An account can prove its owner is an adult without revealing their date of birth or showing an ID to anyone.
 
 1. The browser reads a photo of the ID on the device ([`web/src/lib/document.ts`](web/src/lib/document.ts)): the machine-readable lines by OCR, with their check digits, and a QR code carrying the issuer's signature if there is one. The photo is never uploaded, and the OCR engine is served by the app itself.
-2. It builds a **Groth16 zero-knowledge proof** ([`circuits/adult.circom`](circuits/adult.circom)): "an issuer signed a document with my date of birth, that date is at least 18 years ago, and this is my account." The issuer's EdDSA signature is checked inside the proof.
-3. A Soroban contract ([`identity/`](identity/src/lib.rs)) verifies the proof with Stellar's BN254 host functions and records the account as verified for a year.
+2. It builds a **Groth16 zero-knowledge proof** ([`circuits/adult.circom`](circuits/adult.circom)): "an issuer signed a document with my date of birth, that date is at least 18 years ago, and this proof was made for this account." The issuer's EdDSA signature is checked inside the proof.
+3. A Soroban contract ([`identity/`](identity/src/lib.rs)) verifies the proof with Stellar's BN254 host functions and records the account as verified for a year. The account itself must send the proof, so nobody else can replace or downgrade its badge.
 
 Only the proof, the account, today's date and the issuer's public key reach the chain. The date of birth, document number, photo and signature do not.
 
 There are two levels. **Verified** means the ID carried a signature from an issuer the contract trusts, and the printed details matched it. **Photo only** means the date was just read from a photo, which anyone could edit, so nobody vouches for it.
 
-**What is not real:** the only signed IDs are specimens the app prints itself, signed by a stand-in for a government. No real government's signature is checked. A real version would accept documents that carry one (signed QR codes on some national IDs, or passport chips, which need a phone app with NFC). The trusted setup has one contributor. Nothing judges whether a photo shows a genuine physical document.
+**What is not real:** the only signed IDs are specimens the app prints itself, signed by a stand-in for a government. No real government's signature is checked. A real version would accept documents that carry one (signed QR codes on some national IDs, or passport chips, which need a phone app with NFC). The trusted setup has one contributor. One ID can verify more than one account: the proof shows that an adult's signed ID exists and that the account asked for the badge, not that the ID belongs to that account's owner. A real version would publish a one-way tag of each document so it could be used once. Nothing judges whether a photo shows a genuine physical document.
 
 ## Checked on Testnet
 
@@ -67,7 +67,7 @@ There are two levels. **Verified** means the ID carried a signature from an issu
 | Next of kin plan, end to end | `pnpm test:plan` |
 | Vault, end to end | `pnpm test:vault` |
 | Identity proofs: real, forged, replayed, under-age, untrusted issuer | `pnpm test:identity` |
-| Reading ID documents (logic) | `pnpm --dir web test:document` |
+| Reading ID documents (logic, no network) | `pnpm --dir web test:document` |
 | Emergency unlock: wrong code, wrong person, old code, thief locked out | `pnpm --dir web test:emergency` |
 | Cleaning up a leftover extra signer | `pnpm --dir web test:signers` |
 
@@ -81,7 +81,7 @@ Both end-to-end scripts create throwaway accounts and print every transaction ha
 | Next of kin claims with delegated auth | [`100c08c4`](https://stellar.expert/explorer/testnet/tx/100c08c4fc77bde9b47f3ced3d80d9c1c7c5a0fb8552181b0019df77c2a02837) |
 | Next of kin claims with `claim()` | [`e652ca0a`](https://stellar.expert/explorer/testnet/tx/e652ca0aa36913dfcc533ca0a14ffe8e476361fe48f0cbd8b3a0cb8c57cf3fda) |
 
-Identity registry [`CCFIK3WM…5BJT7`](https://stellar.expert/explorer/testnet/contract/CCFIK3WMPHDIUWD6KBBML4RBNV6MTRK2BTCSJJWER673F7L324W5BJT7); a proof from a signed ID verified on chain: [`770d1b5f`](https://stellar.expert/explorer/testnet/tx/770d1b5f611f1b2216e6a8739bee211775c4a4e3f08bc5d39fcf3c4f550d1d02).
+Identity registry [`CCMLFZQW…LHGK5`](https://stellar.expert/explorer/testnet/contract/CCMLFZQW27XRZDWMWH5Z6VS2PGZWH7PZFXG53UG7RLHBM7XPIL7LHGK5); a proof from a signed ID verified on chain: [`fd0d8159`](https://stellar.expert/explorer/testnet/tx/fd0d815928bfe9633613ad45dc084d744356450cf2f1f5b85ce14746d14653af).
 
 An emergency handover accepted with 30 days still on the clock, using the code and the family member's signature: [`d6057d3b`](https://stellar.expert/explorer/testnet/tx/d6057d3b4b78a21c2f69be3637c38eb0993ae5ba903bc61e54dc620dcb072c4b).
 
@@ -109,7 +109,7 @@ contract/           Soroban vault contract and tests (Rust, soroban-sdk 30.1)
 identity/           Soroban contract that verifies the zero-knowledge proof
 circuits/           The proof circuit (circom) and its setup script
 web/src/lib/        plan.ts (existing-wallet plan), vault.ts, identity.ts, document.ts, wallet.ts
-web/src/pages/      Owner, Kin, Vault and Identity screens (React)
+web/src/pages/      Owner, Kin, Vault and Identity screens (React); owner/ and kin/ hold one file per screen state
 web/scripts/        Testnet end-to-end checks
 ```
 

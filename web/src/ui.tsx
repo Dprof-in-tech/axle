@@ -10,8 +10,14 @@ export interface Notice {
   hash?: string;
 }
 
-export const done = (text: string, o: Outcome): Notice =>
-  o.ok ? { kind: 'good', text, hash: o.hash } : { kind: 'bad', text: `Stellar refused it (${o.code}).` };
+export function done(text: string, o: Outcome): Notice {
+  if (o.ok) return { kind: 'good', text, hash: o.hash };
+  // Not refused, only unconfirmed: it can still go through, so do not say it failed.
+  if (o.code === 'NOT_FOUND') {
+    return { kind: 'bad', text: 'Stellar has not confirmed this yet. It may still go through, so check the receipt before trying again.', hash: o.hash };
+  }
+  return { kind: 'bad', text: `Stellar refused it (${o.code}).` };
+}
 
 interface Activity extends Notice {
   hash: string;

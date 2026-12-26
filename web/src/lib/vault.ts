@@ -246,8 +246,18 @@ async function vaultWasmHash(vault: string): Promise<string> {
 
 const toBytes = (v: unknown): Uint8Array => (v instanceof Uint8Array ? v : (v as { value: Uint8Array }).value);
 
-/** The next of kin claims with an ordinary transaction from their own wallet. */
-export async function claim(heir: Wallet, vault: string): Promise<Outcome> {
+/**
+ * The next of kin claims with an ordinary transaction from their own wallet.
+ *
+ * Their wallet signs for whatever the contract does, so the contract is first
+ * checked to be running this app's vault code. A look-alike contract could
+ * otherwise ask the wallet to pay someone else.
+ */
+export async function claim(heir: Wallet, vault: string, loadWasm: () => Promise<Uint8Array>): Promise<Outcome> {
+  const expected = toHex(hash((await loadWasm()) as never));
+  if ((await vaultWasmHash(vault)) !== expected) {
+    throw new Error('This is not an Axle vault, so nothing was signed');
+  }
   const op = Operation.invokeContractFunction({ contract: vault, function: 'claim', args: [address(XLM)] });
   return mustSucceed((await run(heir, op)).outcome);
 }

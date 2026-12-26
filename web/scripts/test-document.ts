@@ -30,6 +30,9 @@ const signed = issue('signed', printed.dob, printed.number);
 const round = decodeQr(encodeQr(signed));
 check('QR payload round-trips', JSON.stringify(round, (_, v) => (typeof v === 'bigint' ? v.toString() : v)) === JSON.stringify(signed, (_, v) => (typeof v === 'bigint' ? v.toString() : v)));
 check('other QR codes are ignored', decodeQr('https://example.com') === null);
+check('a QR code with a broken date is ignored, not a crash', decodeQr(encodeQr(signed).replace(printed.dob, 'not-a-date')) === null);
+check('a tampered signed code is refused, not a crash', assess(printed, { ...signed, dob: '9999-01-01' }).level === null);
+check('rejects a date that does not exist (31 February)', readMrz(cardMrz({ ...printed, dob: '1990-02-31', expiry: '2031-01-01', surname: 'A', given: 'B' }).join('\n'), now) === null);
 
 check('signed and matching: signed level', assess(printed, signed).level === 'signed');
 check('printed lines only: read level', assess(printed, null).level === 'read');

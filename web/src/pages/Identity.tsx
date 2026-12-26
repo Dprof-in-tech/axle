@@ -115,7 +115,7 @@ function ProveForm({ wallet, onProved, upgrade }: { wallet: Wallet; onProved: (m
           action.run('Building the proof on this device…', async (step) => {
             const zkp = await identity.prove(wallet.address, credential, ARTIFACTS);
             step('Approve sending the proof to Stellar…');
-            const res = await identity.submitProof(wallet, wallet.address, zkp);
+            const res = await identity.submitProof(wallet, zkp);
             if (res.ok) onProved(zkp.millis);
             return res.ok
               ? { kind: 'good', text: 'Stellar checked your proof and accepted it.', hash: res.hash }

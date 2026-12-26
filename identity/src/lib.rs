@@ -116,8 +116,9 @@ impl IdentityRegistry {
         Ok(())
     }
 
-    /// Checks the proof and marks `wallet` as verified for a year. Anyone may
-    /// submit it: the proof itself is bound to the wallet.
+    /// Checks the proof and marks `wallet` as verified for a year. The wallet
+    /// must authorize the call, so nobody else can replace or downgrade its
+    /// badge with a proof that names it.
     pub fn verify(
         env: Env,
         wallet: Address,
@@ -125,9 +126,14 @@ impl IdentityRegistry {
         today: u32,
         issuer: IssuerKey,
     ) -> Result<Badge, Error> {
+        wallet.require_auth();
         let now = env.ledger().timestamp();
-        // A day of slack either way covers time zones and slow submission.
-        if u64::from(today).abs_diff(now / DAY_SECS) > 1 {
+        // Yesterday is accepted so that a proof made just before midnight UTC
+        // can still be submitted. A date in the future never is: it would let
+        // someone a day short of 18 pass.
+        let ledger_day = now / DAY_SECS;
+        let today_day = u64::from(today);
+        if today_day > ledger_day || ledger_day - today_day > 1 {
             return Err(Error::StaleDate);
         }
 
@@ -161,8 +167,7 @@ impl IdentityRegistry {
         let entry = DataKey::Verified(wallet.clone());
         let storage = env.storage().persistent();
         storage.set(&entry, &badge);
-        let max = env.storage().max_ttl();
-        storage.extend_ttl(&entry, max.saturating_sub(TTL_SLACK_LEDGERS), max);
+        keep(&env, &entry);
         IdentityVerified {
             wallet,
             expires: badge.expires,
@@ -172,11 +177,30 @@ impl IdentityRegistry {
         Ok(badge)
     }
 
+    /// Keeps a wallet's badge and the registry itself from being archived.
+    /// Storage can be kept alive for less than a year at a time, so a badge
+    /// needs this called once during its life. Anyone may call it.
+    pub fn keep_alive(env: Env, wallet: Address) {
+        let entry = DataKey::Verified(wallet);
+        if env.storage().persistent().has(&entry) {
+            keep(&env, &entry);
+        }
+    }
+
     /// The wallet's current verification, or nothing if it has none.
     pub fn badge(env: Env, wallet: Address) -> Option<Badge> {
         let badge: Badge = env.storage().persistent().get(&DataKey::Verified(wallet))?;
         (badge.expires > env.ledger().timestamp()).then_some(badge)
     }
+}
+
+/// Extends the badge and the registry's own instance and code to the longest
+/// lifetime the network allows.
+fn keep(env: &Env, entry: &DataKey) {
+    let max = env.storage().max_ttl();
+    let threshold = max.saturating_sub(TTL_SLACK_LEDGERS);
+    env.storage().persistent().extend_ttl(entry, threshold, max);
+    env.storage().instance().extend_ttl(threshold, max);
 }
 
 /// The wallet as a field element: SHA-256 of its address text, with the top

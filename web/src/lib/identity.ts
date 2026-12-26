@@ -86,7 +86,14 @@ export function issueWith(key: Signer, dob: string, number: string): Credential 
 /** Issues a credential with one of the demo keys. */
 export const issue = (level: Level, dob: string, number: string) => issueWith(ISSUERS[level], dob, number);
 
-export const signatureHolds = (c: Credential) => verify(signedMessage(c.dob, c.number), c.signature, c.issuer);
+/** False for a bad signature and for a credential too malformed to check. */
+export function signatureHolds(c: Credential): boolean {
+  try {
+    return verify(signedMessage(c.dob, c.number), c.signature, c.issuer);
+  } catch {
+    return false;
+  }
+}
 
 /** Which trusted issuer signed the credential, if any. */
 export function levelOf(c: Credential): Level | null {
@@ -151,20 +158,20 @@ const bytes = (b: Uint8Array) => xdr.ScVal.scvBytes(b);
 export const issuerKey = (p: Key) =>
   struct({ x: nativeToScVal(p[0], { type: 'u256' }), y: nativeToScVal(p[1], { type: 'u256' }) });
 
-/** Has Stellar check the proof. `payer` only pays the fee. */
-export async function submitProof(payer: Wallet, address: string, zkp: Zkp): Promise<Outcome> {
+/** Has Stellar check the proof. The wallet being verified must send it itself. */
+export async function submitProof(wallet: Wallet, zkp: Zkp): Promise<Outcome> {
   try {
     const op = Operation.invokeContractFunction({
       contract: REGISTRY,
       function: 'verify',
       args: [
-        Address.fromString(address).toScVal(),
+        Address.fromString(wallet.address).toScVal(),
         struct({ a: bytes(zkp.proof.a), b: bytes(zkp.proof.b), c: bytes(zkp.proof.c) }),
         nativeToScVal(zkp.today, { type: 'u32' }),
         issuerKey(zkp.issuer),
       ],
     });
-    return (await invoke(payer, op)).outcome;
+    return (await invoke(wallet, op)).outcome;
   } catch (e) {
     if (e instanceof SimulationError && e.detail.includes('Error(Contract, #2)')) {
       throw new Error('Stellar checked the proof and rejected it.');

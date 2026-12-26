@@ -22,6 +22,7 @@ export function decodeQr(text: string): Credential | null {
   if (!text.startsWith(QR_PREFIX)) return null;
   const [number, dob, ...rest] = text.slice(QR_PREFIX.length).split('|');
   if (rest.length !== 5 || !rest.every((p) => /^[0-9a-f]+$/.test(p))) return null;
+  if (!number || !/^\d{4}-\d{2}-\d{2}$/.test(dob ?? '') || Number.isNaN(Date.parse(`${dob}T00:00:00Z`))) return null;
   const [ax, ay, rx, ry, s] = rest.map((p) => BigInt(`0x${p}`));
   return { dob, number, issuer: [ax, ay], signature: { R8: [rx, ry], S: s } };
 }

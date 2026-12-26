@@ -32,7 +32,10 @@ check('vault funded', true, await net.fundContract(v.id));
 
 const early = await vault.delegatedClaim(payer, heirKey, v.id, true);
 check('early claim fails on chain', !early.ok && early.code === 'txFailed', `${early.code} ${early.hash}`);
-await refused('early plain claim is refused', () => vault.claim(heir, v.id));
+await refused('a claim against a contract that is not a vault is refused before signing', () =>
+  vault.claim(heir, 'CCFIK3WMPHDIUWD6KBBML4RBNV6MTRK2BTCSJJWER673F7L324W5BJT7', wasm),
+);
+await refused('early plain claim is refused', () => vault.claim(heir, v.id, wasm));
 await refused('wrong quantum key is refused', () => vault.heartbeat(payer, vault.vaultKey(), v.id));
 
 const beat = await vault.heartbeat(payer, vault.vaultKey(key.seed), v.id);
@@ -49,7 +52,7 @@ check('vault is empty', (await vault.vaultBalance(payer.address, v.id)) === 0n);
 
 await net.fundContract(v.id).catch(() => vault.ownerSend(payer, key, v.id, payer.address, 0n));
 if ((await vault.vaultBalance(payer.address, v.id)) > 0n) {
-  const plain = await vault.claim(heir, v.id);
+  const plain = await vault.claim(heir, v.id, wasm);
   check('plain claim', true, plain.hash);
 }
 console.log('\nAll checks passed.');
