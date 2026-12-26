@@ -102,6 +102,16 @@ A handover signed by a real Varial (Freighter) wallet and accepted after 60 seco
 - **The vault key lives in this browser's storage** in the demo. A real product would derive it from a passkey.
 - An account that is merged away and re-created could make an old handover valid again. Not handled.
 
+## Roadmap
+
+Not built yet:
+
+- **Check-in reminders.** A wallet that only holds or stakes sends no transactions, so it looks silent. An optional reminder before the clock runs out would cover that owner. It needs a small server, which could only remind and never move anything.
+- **Private proof of funds.** Let a fresh account prove its owner holds at least a given amount elsewhere, without revealing the amount or the other account, using the same proof stack as the identity check.
+- **One ID, one account.** Publish a one-way tag of each verified document so it cannot verify a second account.
+- **Passkey sign-in** for the vault key, in place of browser storage.
+- **Passport chips.** Reading a passport's own signed chip needs a phone app with NFC.
+
 ## Layout
 
 ```
