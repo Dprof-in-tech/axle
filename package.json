@@ -1,0 +1,13 @@
+{
+  "name": "next-of-kin",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --dir web install && pnpm --dir web dev",
+    "test:contract": "cd contract && cargo test",
+    "test:plan": "pnpm --dir web test:plan",
+    "test:vault": "pnpm --dir web test:vault",
+    "build:contract": "cd contract && stellar contract build --optimize --out-dir ../web/public",
+    "test:identity": "pnpm --dir web test:identity",
+    "build:identity": "./circuits/build.sh && cd identity && stellar contract build --optimize --out-dir ../web/public"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "next-of-kin-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite --host localhost --port 5173 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "test:plan": "node scripts/e2e-plan.ts",
+    "test:vault": "node scripts/e2e-vault.ts",
+    "test:identity": "node scripts/e2e-identity.ts",
+    "deploy:identity": "node scripts/deploy-identity.ts",
+    "predev": "node scripts/copy-ocr.mjs",
+    "prebuild": "node scripts/copy-ocr.mjs",
+    "test:document": "node scripts/test-document.ts",
+    "test:signers": "node scripts/e2e-signers.ts",
+    "test:emergency": "node scripts/e2e-emergency.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.0",
+    "@noble/post-quantum": "0.8.1",
+    "@stellar/stellar-sdk": "17.5.0",
+    "@stellar/varial-sdk": "7.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@zk-kit/baby-jubjub": "^1.0.3",
+    "jsqr": "^1.4.0",
+    "poseidon-lite": "^0.3.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "snarkjs": "0.8.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/snarkjs": "^0.7.9",
+    "@vitejs/plugin-react": "^6.4.0",
+    "circomlib": "2.0.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
