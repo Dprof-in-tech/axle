@@ -96,7 +96,6 @@ A handover signed by a real Varial (Freighter) wallet and accepted after 60 seco
 - **Single-owner wallets only.** Shared wallets and custom signing rules are refused. An owner can remove a leftover extra signer from inside the app.
 - **A thief who can sign may still get there first.** Someone holding the owner's unlocked wallet can move the funds, or cancel the plan, before the emergency code is used. The emergency unlock saves what is still there and locks the thief out from then on.
 - **The emergency unlock has no undo.** The code plus the named person's wallet take the account immediately and switch the owner's key off. Funds return to the owner only through that person.
-- **The emergency unlock has only been signed with the demo wallet**, not yet with a real Varial extension.
 - **Names are not on chain.** They live in the browser and in the private link.
 - **Browser wallets cannot sign CAP-71 delegated authorizations yet**, so the delegated claim uses a key held by the app. `claim()` works with any wallet.
 - **The vault key lives in this browser's storage** in the demo. A real product would derive it from a passkey.

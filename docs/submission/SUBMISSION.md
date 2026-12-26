@@ -62,7 +62,6 @@ Seven test suites cover it, including the refusals: early handover, wrong code, 
 
 - Testnet only, not audited.
 - The identity check uses a specimen ID and a demo issuer key. No real government signs IDs this way yet; real passport chips need a native app.
-- The emergency unlock has been signed with the demo wallet only, not yet with a real Varial extension.
 - A thief who can already sign may move funds before the code is used. The emergency unlock saves what is left and locks them out.
 - A handover gives the whole account, not a share. Single-owner accounts only.
 - The vault's post-quantum key lives in browser storage in the demo.
