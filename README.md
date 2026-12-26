@@ -8,6 +8,8 @@ Runs on Stellar Testnet. Test software, not audited: do not use it with real fun
 
 **Who it is for.** People who hold their own Stellar wallet and whose family would have no way in if they died, lost their recovery phrase, or had their device stolen. Today the family's only route is a recovery phrase written on paper. Axle needs no new wallet, no deposit and no company in the middle, and the family member needs only a link.
 
+**Live demo:** https://axle-gamma.vercel.app (click **Try interactive demo**; no wallet needed).
+
 A 4-minute walkthrough is in [`docs/submission/axle-demo.mp4`](docs/submission/axle-demo.mp4).
 
 ## How to run

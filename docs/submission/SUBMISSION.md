@@ -10,7 +10,9 @@
 
 **Video:** upload `docs/submission/axle-demo.mp4` to YouTube, then paste the link.
 
-**GitHub repo:** (add once public)
+**GitHub repo:** https://github.com/Dprof-in-tech/axle
+
+**Website:** https://axle-gamma.vercel.app
 
 ---
 
@@ -71,7 +73,7 @@ Seven test suites cover it, including the refusals: early handover, wrong code, 
 pnpm dev
 ```
 
-Open http://localhost:5173 and click **Try interactive demo**. No wallet, keys or environment variables needed.
+Open http://localhost:5173 and click **Try interactive demo**. Or use the live copy at https://axle-gamma.vercel.app. No wallet, keys or environment variables needed.
 
 ## Tech
 
